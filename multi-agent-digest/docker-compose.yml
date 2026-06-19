@@ -12,7 +12,8 @@ services:
     build: ./agents/summarizer
     container_name: agent_summarizer
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL}
     depends_on:
       ingestor:
         condition: service_completed_successfully

@@ -1,7 +1,7 @@
 import os
 import logging
 import time
-from openai import OpenAI, RateLimitError, APIError
+from groq import Groq, RateLimitError, APIError
 
 logging.basicConfig(
     level=logging.INFO,
@@ -12,7 +12,8 @@ logger = logging.getLogger("summarizer")
 INPUT_FILE = "/data/ingested.txt"
 OUTPUT_FILE = "/data/summary.txt"
 
-client = OpenAI()  # reads OPENAI_API_KEY from environment
+client = Groq()  # reads GROQ_API_KEY from environment
+MODEL = os.getenv("GROQ_MODEL") or "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = (
     "You are a helpful assistant that summarizes long text "
@@ -28,14 +29,13 @@ def summarize(text, retries=MAX_RETRIES):
     for attempt in range(retries):
         try:
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": text[:8000]}
                 ],
                 max_tokens=1000,
                 temperature=0.3,
-                api_key=os.getenv("OPENAI_API_KEY"),
             )
             return response.choices[0].message.content
         except RateLimitError:
